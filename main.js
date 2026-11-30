@@ -83,6 +83,11 @@ const APP_CHANNEL = resolveAppChannel();
 process.env.OPENWHISPR_CHANNEL = APP_CHANNEL;
 
 function configureChannelUserDataPath() {
+  // The Soniox build runs beside the official app, so it never shares its settings or data.
+  if (app.getName?.() === "OpenWhispr Soniox") {
+    app.setPath("userData", path.join(app.getPath("appData"), "OpenWhispr-Soniox"));
+    return;
+  }
   if (APP_CHANNEL === "production") {
     return;
   }
@@ -269,7 +274,11 @@ if (!gotSingleInstanceLock) {
 const isLiveWindow = (window) => window && !window.isDestroyed();
 
 // Ensure macOS menus use the proper casing for the app name
-if (process.platform === "darwin" && app.getName() !== "OpenWhispr") {
+if (
+  process.platform === "darwin" &&
+  app.getName() !== "OpenWhispr" &&
+  app.getName() !== "OpenWhispr Soniox"
+) {
   app.setName("OpenWhispr");
 }
 

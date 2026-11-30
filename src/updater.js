@@ -4,6 +4,9 @@ const UpdateHttpExecutor = require("./helpers/updateHttpExecutor");
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
 // installs are updated by the package manager instead.
 const isUpdaterSupported = process.platform !== "linux" || Boolean(process.env.APPIMAGE);
+// The Soniox build is a local fork: official updates would replace it with the vendor app.
+const isSonioxBuild = () => require("electron").app?.getName?.() === "OpenWhispr Soniox";
+const SONIOX_UPDATES_OFF = "Updates are disabled for the OpenWhispr Soniox build";
 
 class UpdateManager {
   constructor({ getPolicy = null } = {}) {
@@ -205,6 +208,7 @@ class UpdateManager {
   }
 
   async checkForUpdates() {
+    if (isSonioxBuild()) return { updateAvailable: false, message: SONIOX_UPDATES_OFF };
     try {
       if (this.getPolicy) await this.refreshPolicy();
       if (!this._policyFailure() && this.requestCleanup) await this.requestCleanup;
@@ -279,6 +283,7 @@ class UpdateManager {
   }
 
   async downloadUpdate() {
+    if (isSonioxBuild()) return { success: false, message: SONIOX_UPDATES_OFF };
     let started = false;
     try {
       if (process.env.NODE_ENV === "development") {
@@ -341,6 +346,7 @@ class UpdateManager {
   }
 
   async installUpdate() {
+    if (isSonioxBuild()) return { success: false, message: SONIOX_UPDATES_OFF };
     try {
       if (process.env.NODE_ENV === "development") {
         return {
@@ -375,6 +381,7 @@ class UpdateManager {
   // Squirrel.Mac installs a staged update on any quit whatever the policy, so a
   // restart hands it over instead of racing app.relaunch().
   async restartIntoStagedUpdate() {
+    if (isSonioxBuild()) return { success: false, message: SONIOX_UPDATES_OFF };
     if (!this.hasStagedUpdate()) return { success: false, message: "No update is staged" };
     return this._quitAndInstall();
   }
@@ -635,6 +642,7 @@ class UpdateManager {
   }
 
   checkForUpdatesOnStartup() {
+    if (isSonioxBuild()) return;
     if (process.env.NODE_ENV !== "development" && isUpdaterSupported) {
       this.startupCheckTimeout = setTimeout(() => {
         this.startupCheckTimeout = null;
