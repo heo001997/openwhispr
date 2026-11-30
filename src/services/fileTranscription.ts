@@ -71,6 +71,7 @@ export interface TranscriptionApiKeys {
   assemblyaiApiKey: string;
   elevenlabsApiKey: string;
   openrouterApiKey: string;
+  sonioxApiKey?: string;
   customTranscriptionApiKey?: string;
 }
 
@@ -96,6 +97,8 @@ export function getTranscriptionApiKey(provider: string, keys: TranscriptionApiK
       return keys.elevenlabsApiKey;
     case "openrouter":
       return keys.openrouterApiKey;
+    case "soniox":
+      return keys.sonioxApiKey || "";
     case "custom":
       return keys.customTranscriptionApiKey || "";
     default:

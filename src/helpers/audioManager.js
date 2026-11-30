@@ -563,6 +563,12 @@ const STREAMING_PROVIDERS = {
     onSessionEnd: (cb) => window.electronAPI.onCortiSessionEnd(cb),
   },
   "tinfoil-realtime": makeDictationRealtimeProvider("tinfoil-realtime"),
+  // Its finalize answers once Soniox has made every word final (`<fin>`).
+  soniox: {
+    ...makeDictationRealtimeProvider("soniox-realtime"),
+    finalizeAcknowledged: true,
+    finalize: () => window.electronAPI.dictationRealtimeFinalize(),
+  },
 };
 
 // Batch providers that must transcribe via a main-process proxy (CORS,
@@ -5710,7 +5716,8 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
       // Managed Orukeet cues the user before its session exists, and main can drop
       // what reaches a connection it replaces (a warmup for another route, a failed
       // one, a session retry). So its audio waits here until the session has started.
-      let heldFrames = managedOrukeet ? [] : null;
+      // A cold Soniox start has no socket in main yet, so its opening words wait here too.
+      let heldFrames = managedOrukeet || providerName === "soniox" ? [] : null;
 
       this.streamingProcessor.port.onmessage = (event) => {
         // The worklet posts its remaining PCM followed by a "flushed" sentinel

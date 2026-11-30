@@ -270,5 +270,20 @@
       }
     ],
     "defaultModel": "mistralai/voxtral-mini-transcribe-3-0"
+  },
+  {
+    "id": "soniox",
+    "name": "Soniox",
+    "baseUrl": "https://api.soniox.com/v1",
+    "models": [
+      {
+        "id": "stt-rt-v6",
+        "name": "Soniox STT RT v6",
+        "description": "Real-time streaming with mixed-language speech",
+        "descriptionKey": "models.descriptions.transcription.soniox_stt_rt_v6",
+        "streaming": true
+      }
+    ],
+    "defaultModel": "stt-rt-v6"
   }
 ]

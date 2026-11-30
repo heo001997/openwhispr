@@ -1328,6 +1328,21 @@
           "id": "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b"
         }
       ]
+    },
+    {
+      "id": "soniox",
+      "name": "Soniox",
+      "defaultModel": "stt-rt-v6",
+      "baseUrl": "https://api.soniox.com/v1",
+      "models": [
+        {
+          "name": "Soniox STT RT v6",
+          "description": "Real-time streaming with mixed-language speech",
+          "descriptionKey": "models.descriptions.transcription.soniox_stt_rt_v6",
+          "id": "stt-rt-v6",
+          "streaming": true
+        }
+      ]
     }
   ],
   "localProviders": [
